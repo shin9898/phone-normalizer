@@ -7,7 +7,7 @@
 
 ## 結論: 署名つき提出 1 回・accepted
 
-submission id `01a2a151-0c47-72c8-a692-bbcdffcddb03`（HTTP 202 accepted、server_time 2026-12-23T05:12:53.058Z = 14:12 JST）。submit は 1 回だけ実行し、再提出はしていない。直後の status（05:13:27Z）では stage `submitted`。サイト側 check は repo_owner・account_wallet を含む 18 項目が pass、fail は 0。transcripts 系の check はまだ判定中だった（§8）。採点は blind rounds で、この entry は round 2 of 3（cutoff 2026-12-23T21:17:19.666Z）から数えられる。
+submission id `01a2a151-0c47-72c8-a692-bbcdffcddb03`（HTTP 202 accepted、server_time 2026-12-23T05:12:53.058Z = 14:12 JST）。submit は 1 回だけ実行し、再提出はしていない。05:14:44Z の status では stage `scored`（dev phase で採点済み）。サイト側 check は repo_owner・account_wallet・transcripts 系を含む 28 項目が pass、fail 0、skip 2（§8）。採点は blind rounds で、この entry は round 2 of 3（cutoff 2026-12-23T21:17:19.666Z）から数えられる。
 
 | 段階 | 結果 |
 |---|---|
@@ -19,7 +19,7 @@ submission id `01a2a151-0c47-72c8-a692-bbcdffcddb03`（HTTP 202 accepted、serve
 | 5. bundle（R11 レシピ） | 作成済み（sha256 `e6d0e8b3…bffe8`） |
 | 6. kit check | 17 pass / 0 fail / 5 skip / 5 checked at submission |
 | 7. 採点経路 /input→/output | docker の grade-local は実行できず。パス置換の写しで公開例 4 件一致（§7） |
-| 8. submit | **1 回**・accepted |
+| 8. submit | **1 回**・accepted・scored（check 全 pass） |
 
 ## 1. 環境ゲート
 
@@ -172,7 +172,7 @@ kit check はプログラムを実行しない（check の note: `grading is gra
 | ex3-countries | 276 | 一致 |
 | p1-practice | 52,000 | 一致 |
 
-**結論**: 実際の `/input`・`/output` と Node 22.23.4 での動作は、本チケットでもローカルでは裏付けられなかった（Docker デーモンに接続できないため）。裏付けはサイトの dev phase の採点（公開例を実際の採点環境で実行する）に委ねる。結果は `makefun status --submission 01a2a151-0c47-72c8-a692-bbcdffcddb03` と round 2 の判定後の `makefun rounds` で確かめられる。
+**結論**: 実際の `/input`・`/output` と Node 22.23.4 での動作は、ローカルでは裏付けられなかった（Docker デーモンに接続できないため）。submit 後、サイトの dev phase の採点でエントリは stage `scored` まで進んだ（§8 の再確認）。実環境の経路はこの判定で間接的に裏付けられた。公開例ごとの合否や点数は blind rounds のため表示されず、round 2 の判定後に `makefun rounds` で確かめられる。
 
 ## 8. 署名つき submit（受け入れ基準 5）
 
@@ -199,17 +199,22 @@ HOME=/Users/apple/claude-queue NODE_USE_ENV_PROXY=1 <node v24.22.1> cli/makefun.
   - transcripts・thinking 系の check はこの時点で判定中（`its validity checks are still running`）
   - repo_about の推奨: `The About's topics lack ai-agents, bounties: adding them is recommended.`（pass。推奨にとどまる）
 
+- 再確認（05:14:44Z、読み取り専用の `status --submission` を 2 回目として実行）:
+  - `scored, outcome not decided yet`（entry 1）。next steps に `Scored on the dev phase.`
+  - transcripts・thinking 系も含め、サイト側 check は 28 項目 pass・fail 0・skip 2（thinking_on_task、thinking_fresh）。thinking_committed も pass
+  - stage が `scored` になったので、サイトの dev phase の採点（公開例を実際の採点環境で実行）でエントリが失敗せずに採点まで進んだ。§7 で裏付けられなかった `/input`→`/output` の経路は、この判定で間接的に裏付けられた。点数と順位は blind rounds のため round 2 の判定後まで出ない
+
 | 項目 | 値 |
 |---|---|
 | submission id | `01a2a151-0c47-72c8-a692-bbcdffcddb03` |
 | 提出時刻 | 2026-12-23T05:12:53.058Z（14:12 JST） |
-| ステータス | submitted（05:13:27Z 時点。fail なし、transcripts 系は判定中）、採点結果は未確定 |
+| ステータス | scored（05:14:44Z 時点。check 28 pass / 0 fail / 2 skip、dev phase で採点済み）、順位・結果は未確定 |
 | 結果の期限 | `result_due` 2027-01-16T05:00:00.000Z |
 
 ## 9. 引き継いだ DEBT の扱い
 
 1. 200 DEBT（レポートの diff stat のずれ）→ 指示書どおり、提出に影響しない記録上のずれとして扱った。今回の提出物にはそのレポートが含まれるが、内容の正誤は check・採点に影響しない
-2. 200 DEBT（採点環境での動作）→ §7。docker の grade-local は Docker デーモンに接続できず実行できなかった。パス置換の写しで公開例 4 件の一致を再確認した。実環境での裏付けはサイトの dev 採点に委ねる
+2. 200 DEBT（採点環境での動作）→ §7。docker の grade-local は Docker デーモンに接続できず実行できなかった。パス置換の写しで公開例 4 件の一致を再確認した。submit 後のサイトの dev 採点で stage `scored` まで進み、実環境の経路は間接的に裏付けられた
 3. 200 DEBT（account_wallet）→ §4。submit 前に `wallet list` で確認し、サイト判定も pass
 4. 200 DEBT（owner.json）→ §4。不要（サイト判定 pass）
 
